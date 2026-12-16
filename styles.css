@@ -140,6 +140,7 @@ textarea:focus-visible {
 }
 
 .page-section {
+  scroll-margin-top: 100px;
   padding: clamp(56px, 8vw, 112px) clamp(18px, 5vw, 72px);
 }
 
@@ -370,41 +371,55 @@ textarea {
 }
 
 .event-card {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 16px;
-  min-height: 290px;
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(18, 20, 29, 0.06);
 }
 
-.event-card[hidden] {
-  display: none;
+.event-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
-.date-chip {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  width: 74px;
-  height: 74px;
-  color: white;
-  background: var(--orange);
-  border-radius: 8px;
+.event-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px;
+  overflow-wrap: anywhere;
 }
 
-.date-chip span {
-  font-size: 0.78rem;
-  font-weight: 900;
-  text-transform: uppercase;
+.event-info time, .calendar-link {
+  color: var(--toc-blue-dark);
+  font-weight: 800;
 }
 
-.date-chip strong {
-  font-size: 2rem;
-  line-height: 1;
+.calendar-link {
+  text-decoration: underline;
+}
+
+.event-info a {
+  margin-top: auto;
+}
+
+@media (min-width: 981px) {
+  .event-card:only-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .event-card:only-child img {
+    width: 32%;
+  }
+
+  .event-card:only-child a {
+    align-self: flex-start;
+  }
 }
 
 .tag {
@@ -420,10 +435,6 @@ textarea {
   color: var(--muted);
 }
 
-.event-card span {
-  color: var(--deep-gold);
-  font-weight: 800;
-}
 
 .split-section {
   display: grid;
@@ -656,6 +667,7 @@ textarea {
   position: relative;
   width: min(100%, 470px);
   min-height: 100%;
+  overflow-y: auto;
   padding: 76px 24px 24px;
   background: var(--paper);
   box-shadow: var(--shadow);
@@ -786,11 +798,4 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  .event-card {
-    grid-template-columns: 1fr;
-  }
-
-  .date-chip {
-    width: 74px;
-  }
 }

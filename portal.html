@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event submissions | Technologists of Color</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="./#home"><img class="brand-logo" alt="Technologists of Color" src="assets/toc-long-logo.png"></a>
+  <a href="./#events">Back to events</a>
+</header>
+<main>
+  <div id="account"></div>
+  <p role="status" id="message">Loading event dashboard...</p>
+  <div id="content"></div>
+</main>
+<template id="editor">
+  <form id="submission">
+    <label class="wide">Event name<input name="title" maxlength="140" required></label>
+    <label>Organization<input name="organization" maxlength="100" required></label>
+    <label>Contact email (private)<input name="contact" type="email" maxlength="254" required></label>
+    <label class="wide">Description<textarea name="summary" maxlength="600" required></textarea></label>
+    <label>Starts<input type="datetime-local" name="start" required></label>
+    <label>Ends<input type="datetime-local" name="end" required></label>
+    <small class="wide" id="timezone"></small>
+    <label>Location or Online<input name="location" maxlength="200" required></label>
+    <label>Category<select name="category"><option>Workshop</option><option>Networking</option><option>Conference</option><option>Career</option><option>Meetup</option><option>Other</option></select></label>
+    <label>Admission<select name="price"><option>Free</option><option>Paid</option></select></label>
+    <label class="check-row"><input name="online" type="checkbox"> Virtual attendance</label>
+    <label class="wide">Registration link<input type="url" name="url" placeholder="https://" maxlength="1000" pattern="https://.+" required></label>
+    <label class="wide">Flyer (JPG, PNG or WebP, up to 5 MB)<input name="flyer" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <img id="flyer-preview" alt="Flyer preview" hidden>
+    <label class="wide">Flyer description<input name="alt" maxlength="180" required></label>
+    <div class="actions wide"><button class="button primary">Submit for review</button><button type="button" data-action="back">Cancel</button></div>
+  </form>
+</template>
+<script type="module" src="portal.js?v=2"></script>
+</body>
+</html>

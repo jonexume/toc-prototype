@@ -14,6 +14,7 @@
     />
     <meta property="og:image" content="assets/community-hero.png" />
     <title>Technologists of Color | Website Refresh</title>
+    <link rel="icon" type="image/png" href="assets/toc-long-logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -54,7 +55,7 @@
           </p>
           <div class="button-row">
             <a class="button primary" href="#events">Explore Events</a>
-            <button class="button secondary" type="button" data-open-panel="submit-event">Submit an Event</button>
+            <a class="button secondary" href="portal.html">Submit an Event</a>
           </div>
         </div>
       </section>
@@ -82,8 +83,8 @@
         <div class="section-heading events-heading">
           <h2>Find what is happening next.</h2>
           <p>
-            A searchable event hub for ToC meetups, partner events, career sessions, workshops,
-            and community submissions after admin approval.
+            Explore upcoming ToC gatherings and community events.
+            <a class="calendar-link" href="https://luma.com/techsofcolor" target="_blank" rel="noreferrer">View calendar on Luma</a>
           </p>
         </div>
         <div class="event-tools">
@@ -98,35 +99,21 @@
             <button class="filter-button" type="button" data-filter="virtual">Virtual</button>
           </div>
         </div>
-        <div id="event-list" class="event-list">
-          <article class="event-card" data-type="toc" data-keywords="coding workshop atlanta developers">
-            <div class="date-chip"><span>Jul</span><strong>18</strong></div>
-            <div>
-              <p class="tag">ToC Hosted</p>
-              <h3>Coding While Black: Build Night</h3>
-              <p>Hands-on collaboration for developers, analysts, builders, and career changers.</p>
-              <span>Atlanta, GA · 6:30 PM</span>
+        <div id="event-list" class="event-list"></div>
+        <p role="status" id="event-status">Loading events...</p>
+        <template id="event-template">
+          <article class="event-card">
+            <img alt="" loading="lazy" />
+            <div class="event-info">
+              <p class="tag"></p>
+              <h3></h3>
+              <time></time>
+              <p class="venue"></p>
+              <p class="summary"></p>
+              <a class="button primary" target="_blank" rel="noreferrer">View event on Luma</a>
             </div>
           </article>
-          <article class="event-card" data-type="community" data-keywords="career product management community">
-            <div class="date-chip"><span>Aug</span><strong>06</strong></div>
-            <div>
-              <p class="tag">Community Submitted</p>
-              <h3>Product Careers Roundtable</h3>
-              <p>Moderated conversation with product leaders on transitioning into product roles.</p>
-              <span>Hybrid · Russell Innovation Center</span>
-            </div>
-          </article>
-          <article class="event-card" data-type="virtual" data-keywords="ai data virtual remote learning">
-            <div class="date-chip"><span>Aug</span><strong>21</strong></div>
-            <div>
-              <p class="tag">Virtual</p>
-              <h3>AI Tools for Community Builders</h3>
-              <p>A practical session on using AI responsibly for research, operations, and outreach.</p>
-              <span>Online · 7:00 PM</span>
-            </div>
-          </article>
-        </div>
+        </template>
       </section>
 
       <section id="about" class="page-section split-section">
@@ -221,22 +208,9 @@
             and the operational backbone needed to keep ToC growing.
           </p>
         </div>
-        <form class="donation-box">
-          <label>
-            Donation amount
-            <select>
-              <option>$25 - Community supporter</option>
-              <option>$100 - Workshop sponsor</option>
-              <option>$500 - Program builder</option>
-              <option>Custom amount</option>
-            </select>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" checked />
-            Make this monthly
-          </label>
-          <button class="button primary" type="button">Continue to Secure Donation</button>
-        </form>
+        <div class="donation-box">
+          <a class="button primary" href="https://techsofcolor.org/donate/" target="_blank" rel="noreferrer">Visit ToC's Donation Page</a>
+        </div>
       </section>
 
       <section id="newsletter" class="page-section newsletter-section">
@@ -244,61 +218,17 @@
           <h2>Stay close to the opportunities.</h2>
           <p>Get events, jobs, programs, partner announcements, and community spotlights.</p>
         </div>
-        <form class="newsletter-form">
-          <input type="email" placeholder="Email address" aria-label="Email address" />
-          <select aria-label="Newsletter preference">
-            <option>All updates</option>
-            <option>Events only</option>
-            <option>Jobs and opportunities</option>
-            <option>Sponsor and volunteer updates</option>
-          </select>
-          <button class="button primary" type="button">Sign Up</button>
-        </form>
+        <div class="newsletter-form">
+          <a class="button primary" href="https://mailchi.mp/techsofcolor/ekv0vtwve8" target="_blank" rel="noreferrer">Sign Up for the Newsletter</a>
+        </div>
       </section>
 
       <section class="page-section admin-preview">
-        <div class="section-heading">
-          <h2>Approved submitters keep the events page useful.</h2>
-        </div>
-        <div class="workflow">
-          <article><strong>1</strong><span>Create account</span></article>
-          <article><strong>2</strong><span>Verify email</span></article>
-          <article><strong>3</strong><span>Admin approves submitter</span></article>
-          <article><strong>4</strong><span>Event submitted for review</span></article>
-          <article><strong>5</strong><span>Admin publishes or requests edits</span></article>
-        </div>
+        <h2>Hosting a community event?</h2>
+        <p>Share a workshop, meetup or conference with the ToC community.</p>
+        <a class="button secondary" href="portal.html">My event submissions</a>
       </section>
     </main>
-
-    <aside id="action-panel" class="action-panel" aria-hidden="true">
-      <div class="panel-card">
-        <button class="panel-close" type="button" aria-label="Close panel">×</button>
-        <div data-panel-view="login">
-          <p class="eyebrow">Member Access</p>
-          <h2>Join the ToC member portal.</h2>
-          <p class="panel-copy">
-            Our community conversations, announcements, event follow-up, and member channels
-            live in Zulip.
-          </p>
-          <form class="stacked-form">
-            <a class="button primary" href="https://techsofcolor.zulipchat.com" target="_blank" rel="noreferrer">Open Member Portal</a>
-            <button class="button secondary" type="button">Request Approval</button>
-          </form>
-        </div>
-        <div data-panel-view="submit-event" hidden>
-          <p class="eyebrow">Event Submission</p>
-          <h2>Submit an event for review.</h2>
-          <form class="stacked-form">
-            <input type="text" placeholder="Event title" />
-            <input type="datetime-local" />
-            <input type="text" placeholder="Location or virtual link" />
-            <textarea placeholder="Short event description"></textarea>
-            <input type="url" placeholder="Registration link" />
-            <button class="button primary" type="button">Send to Admin Review</button>
-          </form>
-        </div>
-      </div>
-    </aside>
 
     <footer class="site-footer">
       <img class="footer-logo" src="assets/toc-long-logo.png" alt="Technologists of Color" />
@@ -308,6 +238,6 @@
       </span>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>

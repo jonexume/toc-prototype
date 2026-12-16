@@ -1,0 +1,41 @@
+body {background:#f6f7f8}
+main {max-width:1020px;margin:auto;padding:36px 24px 80px}
+h1 {font-size:2.5rem;line-height:1.1}
+h2 {font-size:1.4rem;line-height:1.2}
+.site-header a, button {font-weight:700}
+.site-header a:last-child {color:var(--toc-blue-dark)}
+button {cursor:pointer;border:0;background:#e7edf1;padding:11px 16px;border-radius:6px;color:#152934}
+button:disabled {opacity:.55}
+.actions,#account,.line {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#account,.line {justify-content:space-between;margin-bottom:22px}
+#account:empty,#message:empty {display:none}
+#message {background:#fff1ce;border-left:4px solid var(--gold);padding:14px}
+.access {max-width:490px;margin:36px auto;background:white;border-top:5px solid var(--gold);padding:32px;box-shadow:var(--shadow)}
+.access h1 {font-size:2rem}
+.access form,.access {display:grid;gap:18px}
+.access p,.access h1 {margin:0}
+.access button {width:100%}
+#submission {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;background:white;padding:28px;border-radius:8px}
+.wide {grid-column:1/-1}
+#submission input,label,article div {min-width:0}
+article {padding:22px;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:white}
+article img,#flyer-preview {width:185px;max-width:100%;display:block;border-radius:6px}
+[hidden]{display:none!important}
+.event-detail {display:grid;grid-template-columns:185px minmax(0,1fr);gap:22px;margin-bottom:18px}
+article a,.text-link {color:var(--toc-blue-dark);text-decoration:underline}
+main {overflow-wrap:anywhere}
+.badge {background:#fff1ce;padding:5px 10px;font-weight:700;font-size:.87rem;border-radius:4px}
+.approved,.published {background:#dcf4e8;color:#125536}
+.changes,.declined {background:#ffe5de;color:#852d19}
+nav.actions {margin-bottom:24px}
+[aria-pressed=true] {background:#12689d;color:white}
+article .actions {margin-top:12px}
+.note {background:#f3f6fa;padding:12px}
+@media(max-width:640px){
+  main {padding:20px 16px}
+  .access,article,#submission {padding:18px}
+  h1 {font-size:2rem}
+  #submission,.event-detail {grid-template-columns:minmax(0,1fr)}
+  .site-header {gap:8px;font-size:.85rem}
+  .brand-logo {width:49vw}
+}

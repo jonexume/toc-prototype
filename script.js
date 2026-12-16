@@ -1,60 +1,75 @@
 const navToggle = document.querySelector(".nav-toggle");
 const siteNav = document.querySelector(".site-nav");
-const panel = document.querySelector("#action-panel");
-const panelClose = document.querySelector(".panel-close");
-const panelViews = document.querySelectorAll("[data-panel-view]");
-const openPanelButtons = document.querySelectorAll("[data-open-panel]");
+import {published} from "./portal-api.js";
 const filterButtons = document.querySelectorAll(".filter-button");
-const eventCards = document.querySelectorAll(".event-card");
+const eventList = document.querySelector("#event-list");
 const eventSearch = document.querySelector("#event-search");
+const eventEmpty = document.querySelector("#event-status");
+
+let listings = [];
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric",
+  year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+});
+
+function eventCard(event) {
+  const card = document.querySelector("#event-template").content.firstElementChild.cloneNode(true);
+  const image = card.querySelector("img");
+  image.alt = event.alt || "";
+  image.onerror = () => image.remove();
+  if (event.image) image.src = event.image;
+  else image.remove();
+  card.querySelector(".tag").textContent = (event.type === "toc" ? "ToC" : "Community") +
+    (event.online ? " / Virtual" : "");
+  card.querySelector("h3").textContent = event.title;
+  const time = card.querySelector("time");
+  time.dateTime = event.start;
+  time.textContent = dateFormat.format(new Date(event.start));
+  card.querySelector(".venue").textContent = event.location;
+  card.querySelector(".summary").textContent = event.summary;
+  const link = card.querySelector("a");
+  link.href = event.url;
+  if (event.source !== "luma") link.textContent = "View event";
+  if (event.organization) {
+    card.querySelector(".tag").textContent = [event.organization, event.category, event.price,
+      event.online && "Virtual"].filter(Boolean).join(" / ");
+  }
+  return card;
+}
 
 navToggle.addEventListener("click", () => {
   const isOpen = siteNav.classList.toggle("open");
   navToggle.setAttribute("aria-expanded", String(isOpen));
+  navToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
 });
 
 siteNav.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => {
     siteNav.classList.remove("open");
     navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Open navigation");
   });
 });
 
-function openPanel(viewName) {
-  panelViews.forEach((view) => {
-    view.hidden = view.dataset.panelView !== viewName;
-  });
-  panel.classList.add("open");
-  panel.setAttribute("aria-hidden", "false");
-}
-
-function closePanel() {
-  panel.classList.remove("open");
-  panel.setAttribute("aria-hidden", "true");
-}
-
-openPanelButtons.forEach((button) => {
-  button.addEventListener("click", () => openPanel(button.dataset.openPanel));
-});
-
-panelClose.addEventListener("click", closePanel);
-
-panel.addEventListener("click", (event) => {
-  if (event.target === panel) {
-    closePanel();
-  }
-});
 
 function applyEventFilters() {
   const activeFilter = document.querySelector(".filter-button.active").dataset.filter;
   const searchTerm = eventSearch.value.trim().toLowerCase();
 
-  eventCards.forEach((card) => {
-    const matchesFilter = activeFilter === "all" || card.dataset.type === activeFilter;
-    const text = `${card.textContent} ${card.dataset.keywords}`.toLowerCase();
-    const matchesSearch = !searchTerm || text.includes(searchTerm);
-    card.hidden = !(matchesFilter && matchesSearch);
+  if (!listings) return;
+  const upcoming = listings.filter(event => Date.parse(event.end) > Date.now());
+  const matches = upcoming.filter(event => {
+    const category = activeFilter === "all" || event.type === activeFilter ||
+      (activeFilter === "virtual" && event.online);
+    return category && [event.title, event.location, event.summary, event.type, event.category, event.organization, event.price,
+      event.online ? "virtual online" : "", dateFormat.format(new Date(event.start))]
+      .join(" ").toLowerCase().includes(searchTerm);
   });
+  eventList.replaceChildren(...matches.map(eventCard));
+  eventEmpty.hidden = matches.length > 0;
+  eventEmpty.textContent = upcoming.length ?
+    "No events match your search. Try another topic or select All." :
+    "No upcoming events are listed yet. Follow us on Luma for updates.";
 }
 
 filterButtons.forEach((button) => {
@@ -66,3 +81,35 @@ filterButtons.forEach((button) => {
 });
 
 eventSearch.addEventListener("input", applyEventFilters);
+
+async function readEvents(path, source) {
+  const response = await fetch(path, {cache: "no-cache"});
+  if (!response.ok) throw new Error("Events unavailable");
+  const events = await response.json();
+  return events.map(event => ({...event, source}));
+}
+
+Promise.allSettled([readEvents("events.json", "luma"), readEvents("sanity-events.json", "sanity"), published()])
+  .then(results => {
+    const available = results.filter(result => result.status === "fulfilled");
+    if (!available.length) throw new Error("Both feeds unavailable");
+    const unique = new Map();
+    for (const event of available.flatMap(result => result.value)) {
+      const url = new URL(event.url);
+      if (url.protocol !== "https:") continue;
+      if (url.hostname === "lu.ma") url.hostname = "luma.com";
+      url.hash = "";
+      for (const key of [...url.searchParams.keys()]) {
+        if (key.startsWith("utm_")) url.searchParams.delete(key);
+      }
+      const key = url.href.replace(/\/$/, "") + "|" + Date.parse(event.start);
+      if (!unique.has(key)) unique.set(key, event);
+    }
+    listings = [...unique.values()].sort((a,b) => Date.parse(a.start) - Date.parse(b.start));
+    applyEventFilters();
+  })
+  .catch(() => {
+    listings = null;
+    eventEmpty.hidden = false;
+    eventEmpty.textContent = "Events could not load. Please view the calendar on Luma.";
+  });

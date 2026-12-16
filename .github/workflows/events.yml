@@ -1,0 +1,29 @@
+name: Refresh ToC events
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node sync-events.mjs
+      - run: node sync-sanity.mjs
+        if: always()
+      - name: Save updated listings
+        if: always() && !cancelled()
+        run: |
+          git add events.json sanity-events.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh ToC events from Luma and Sanity"
+            git push
+          fi

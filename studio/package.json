@@ -1,0 +1,12 @@
+{
+  "name": "toc-event-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "sanity dev", "build": "sanity build"},
+  "dependencies": {
+    "sanity": "7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "styled-components": "^6.7.0"
+  }
+}
