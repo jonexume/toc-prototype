@@ -141,17 +141,16 @@ textarea:focus-visible {
 }
 
 .page-section {
-  scroll-margin-top: 100px;
-  padding: clamp(56px, 8vw, 112px) clamp(18px, 5vw, 72px);
+  scroll-margin-top: 74px;
+  padding: 40px max(5%, (100% - var(--section-max)) / 2);
 }
 
 .hero {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: calc(100vh - 132px);
-  padding-top: clamp(44px, 6vw, 76px);
-  padding-bottom: clamp(44px, 6vw, 76px);
+  min-height: min(68svh, 660px);
+  padding-block: 48px;
   color: white;
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.62) 46%, rgba(0, 0, 0, 0.34) 100%),
@@ -203,9 +202,13 @@ h1 {
 }
 
 h2 {
-  margin-bottom: 16px;
-  font-size: clamp(2rem, 4vw, 4rem);
-  line-height: 1;
+  margin-bottom: 10px;
+  font-size: 2.5rem;
+  line-height: 1.08;
+}
+
+.page-section :is(p, h2):last-child {
+  margin-bottom: 0;
 }
 
 h3 {
@@ -249,7 +252,7 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 30px;
+  margin-top: 20px;
 }
 
 .button {
@@ -276,7 +279,7 @@ h3 {
 }
 
 .impact-strip article {
-  padding: 28px clamp(18px, 4vw, 42px);
+  padding: 14px clamp(18px, 3vw, 32px);
   border-right: 1px solid rgba(255, 255, 255, 0.16);
 }
 
@@ -298,17 +301,18 @@ h3 {
 }
 
 .section-heading {
-  max-width: 720px;
+  margin-inline: auto;
 }
 
 .events-section {
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   justify-items: center;
 }
 
-.events-heading {
-  max-width: 840px;
+.event-list:empty {
+  display: none;
 }
 
 .event-tools {
@@ -390,7 +394,7 @@ textarea {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 22px;
+  padding: 16px;
   overflow-wrap: anywhere;
 }
 
@@ -407,7 +411,42 @@ textarea {
   margin-top: auto;
 }
 
+.event-info :is(.venue, .summary) {
+  margin-bottom: 10px;
+}
+
+.event-info h3 {
+  line-height: 1.2;
+}
+
 @media (min-width: 981px) {
+  .event-list:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .event-list:has(> :nth-child(2):last-child) .event-card {
+    display: flow-root;
+    padding: 16px;
+  }
+
+  .event-list:has(> :nth-child(2):last-child) img {
+    float: left;
+    width: 37%;
+    margin: 0 16px 10px 0;
+    aspect-ratio: auto;
+  }
+
+  .event-list:has(> :nth-child(2):last-child) .event-info {
+    display: block;
+    padding: 0;
+  }
+
+  .event-list:has(> :nth-child(2):last-child) .summary {
+    clear: both;
+  }
+}
+
+@media (min-width: 641px) {
   .event-card:only-child {
     grid-column: 1 / -1;
     flex-direction: row;
@@ -415,11 +454,27 @@ textarea {
   }
 
   .event-card:only-child img {
-    width: 32%;
+    width: 30%;
+    max-width: 280px;
+    margin: 16px 0 16px 16px;
+    aspect-ratio: auto;
   }
 
   .event-card:only-child a {
     align-self: flex-start;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 980px) {
+  .event-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .event-card img {
+    width: 30%;
+    margin-left: 16px;
+    aspect-ratio: auto;
   }
 }
 
@@ -441,7 +496,8 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
   justify-content: center;
-  gap: clamp(30px, 6vw, 80px);
+  gap: 32px;
+  align-items: center;
   background: var(--soft-gold);
 }
 
@@ -454,7 +510,7 @@ textarea {
 .pillar-grid article,
 .program-card,
 .workflow article {
-  padding: 22px;
+  padding: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -585,14 +641,15 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  margin-top: 28px;
+  margin-top: 18px;
   margin-right: auto;
   margin-left: auto;
 }
 
 .video-card {
   display: grid;
-  gap: 14px;
+  align-content: start;
+  gap: 8px;
 }
 
 .video-frame {
@@ -656,7 +713,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
-  margin-top: 26px;
+  margin-top: 18px;
   margin-right: auto;
   margin-left: auto;
 }
@@ -667,12 +724,18 @@ textarea {
 }
 
 .donate-section,
-.newsletter-section {
+.newsletter-section,
+.admin-preview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 440px);
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
   justify-content: center;
-  gap: clamp(28px, 5vw, 72px);
+  gap: 24px;
+  padding-block: 32px;
   align-items: center;
+}
+
+:is(.donate-section, .newsletter-section, .admin-preview) h2 {
+  font-size: 2rem;
 }
 
 .donate-section {
@@ -695,13 +758,6 @@ textarea {
 .stacked-form {
   display: grid;
   gap: 14px;
-}
-
-.donation-box {
-  padding: 22px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: var(--shadow);
 }
 
 .check-row {
@@ -796,7 +852,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 30px clamp(18px, 5vw, 72px);
+  padding: 20px max(5%, (100% - var(--section-max)) / 2);
   color: rgba(255, 255, 255, 0.76);
   background: var(--ink);
 }
@@ -851,8 +907,10 @@ textarea {
   .section-grid,
   .split-section,
   .donate-section,
+  .admin-preview,
   .newsletter-section {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .event-tools,
@@ -864,11 +922,29 @@ textarea {
     min-height: auto;
   }
 
-  .impact-strip,
   .program-grid,
-  .video-grid,
   .workflow {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .impact-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .impact-strip article {
+    padding: 12px 16px;
+    font-size: 0.875rem;
+  }
+
+  .impact-strip strong {
+    font-size: 1.5rem;
+  }
+
+  .video-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
@@ -882,11 +958,11 @@ textarea {
   }
 
   .page-section {
-    padding: 48px 18px;
+    padding: 28px 18px;
   }
 
   .hero {
-    min-height: calc(100svh - 120px);
+    padding-block: 40px;
     align-content: center;
     background-position: center top;
   }
@@ -896,12 +972,10 @@ textarea {
   }
 
   h2 {
-    font-size: 2.15rem;
+    font-size: 2rem;
   }
 
-  .impact-strip,
   .program-grid,
-  .video-grid,
   .workflow,
   .pillar-grid {
     grid-template-columns: 1fr;
