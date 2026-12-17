@@ -21,6 +21,12 @@ export async function signOut() {
   const {error} = await client.auth.signOut();
   if (error) throw error;
 }
+export async function resendVerification(email) {
+  const {error} = await client.auth.resend({
+    type:"signup", email, options:{emailRedirectTo:location.origin + location.pathname}
+  });
+  if (error) throw error;
+}
 export async function call(op,payload={}) {
   const {data,error} = await client.rpc("toc_portal",{op,payload}).abortSignal(AbortSignal.timeout(12000));
   if (error) throw error;

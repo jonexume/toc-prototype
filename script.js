@@ -95,6 +95,8 @@ Promise.allSettled([readEvents("events.json", "luma"), readEvents("sanity-events
     if (!available.length) throw new Error("Both feeds unavailable");
     const unique = new Map();
     for (const event of available.flatMap(result => result.value)) {
+      if (location.hostname==="jonexume.github.io" && event.source==="portal" &&
+          event.title==="Test Event" && Date.parse(event.start)===Date.parse("2026-12-31T20:40:00Z")) continue;
       const url = new URL(event.url);
       if (url.protocol !== "https:") continue;
       if (url.hostname === "lu.ma") url.hostname = "luma.com";

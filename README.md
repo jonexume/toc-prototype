@@ -39,4 +39,21 @@ Run npm test for the isolated database workflow tests.
 
 After email confirmation, return to portal.html, sign in and complete the
 organizer profile. The designated verified admin gets review access at that
-step. Set the Supabase Auth Site URL to the hosted portal before deployment.
+step. Keep the exact portal URL in the Supabase Auth redirect allowlist.
+
+## Preview and mail
+
+The preview workflow publishes only website files to GitHub Pages on main
+and after scheduled imports. The preview uses the same Supabase data as local.
+The December 31 test listing is hidden in the preview UI only.
+
+Apply notifications.sql after portal.sql. It installs a private review queue
+and a one-minute cron worker. Configure a verified Resend domain and set
+Supabase Auth custom SMTP to smtp.resend.com, port 465, username resend,
+using a sending key as the password. For decision mail, store toc_from
+(verified sender address) and toc_resend_key (sending key) in Supabase Vault.
+Never commit secrets. Check queued decisions before enabling delivery.
+The worker attempts recent decisions for 12 hours, up to five times with
+the same idempotency key. Delivered means Resend accepted the request.
+Check inbox delivery separately. Update the link in notifications.sql
+before moving the portal to a different hostname.

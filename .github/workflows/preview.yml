@@ -1,0 +1,37 @@
+name: Publish ToC preview
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md"]
+  workflow_run:
+    workflows: ["Refresh ToC events"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: toc-pages
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Package public files
+        run: |
+          mkdir public
+          cp -R assets index.html styles.css script.js events.json sanity-events.json portal.html portal.css portal.js portal-api.js portal-config.js supabase-client.js public/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: publish
+        uses: actions/deploy-pages@v4

@@ -31,11 +31,22 @@ nav.actions {margin-bottom:24px}
 [aria-pressed=true] {background:#12689d;color:white}
 article .actions {margin-top:12px}
 .note {background:#f3f6fa;padding:12px}
+.tools {display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin-bottom:22px}
+.tools label {font-size:.94rem}
+.text-link {background:transparent;padding:4px}
+.tag {color:#aa481d}
+.line h1 {margin:0}
+article p {margin-bottom:9px}
+article h2 {margin-bottom:12px}
+article img {aspect-ratio:1;object-fit:contain;background:#f6f7f8}
+summary {cursor:pointer;font-weight:700;color:var(--toc-blue-dark);padding:14px 0 0;border-top:1px solid var(--line)}
+details[open] summary {margin-bottom:14px}
+button:hover:not(:disabled) {filter:brightness(.94)}
 @media(max-width:640px){
   main {padding:20px 16px}
   .access,article,#submission {padding:18px}
   h1 {font-size:2rem}
-  #submission,.event-detail {grid-template-columns:minmax(0,1fr)}
+  #submission,.event-detail,.tools {grid-template-columns:minmax(0,1fr)}
   .site-header {gap:8px;font-size:.85rem}
   .brand-logo {width:49vw}
 }

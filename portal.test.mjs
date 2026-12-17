@@ -36,4 +36,9 @@ test("approval, private review, revisions and public feed",async t=>{
   await user("submit",{...await row(),...submission});
   await admin("review",{...await row(),decision:"declined",note:"Closed"});
   assert.equal((await row()).status,"declined");
+  const mail=await db.mail();
+  assert.equal(mail.length,5);
+  assert.ok(mail.every(item=>item.recipient===me.id && !item.body.includes(submission.contact)));
+  assert.ok(mail.some(item=>item.body.includes("Fix title")));
+  assert.equal(mail.filter(item=>item.subject==="ToC published your event").length,1);
 });

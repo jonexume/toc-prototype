@@ -18,11 +18,14 @@ export async function localDatabase(path) {
       $$select jsonb_build_object('email',current_setting('toc.email',true))$$;
   `);
   await db.exec(await readFile("portal.sql","utf8"));
+  const notifications = await readFile("notifications.sql","utf8");
+  await db.exec(notifications.slice(notifications.indexOf("create table"),notifications.indexOf("-- Queue independently")));
   await db.exec(`insert into toc_private.members(id,email,name,status,admin) values
     ('00000000-0000-4000-8000-000000000001','admin@example.test','ToC Admin','approved',true),
     ('00000000-0000-4000-8000-000000000002','member@example.test','Community Member','approved',false)
     on conflict do nothing`);
   return {
+    mail: async () => (await db.query("select recipient,subject,body from toc_private.mail_queue")).rows,
     close: () => db.close(),
     async run(email,op,payload={}) {
       return db.transaction(async tx=>{

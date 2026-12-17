@@ -1,4 +1,4 @@
-import {call,identity,signIn,signOut} from "./portal-api.js?v=2";
+import {call,identity,signIn,signOut,resendVerification} from "./portal-api.js?v=3";
 const $ = selector => document.querySelector(selector);
 const content = $("#content");
 const message = $("#message");
@@ -9,7 +9,15 @@ const label = {pending:"Pending review", changes:"Changes requested", declined:"
   published:"Published", approved:"Approved"};
 const badge = status => `<span class="badge ${status}">${label[status]}</span>`;
 const button = (action,name,style="") => `<button type="button" class="${style}" data-action="${action}">${name}</button>`;
-let email, state, current, tab = "events";
+let email, state, current, tab = "events", query="", statusFilter="";
+function verification(address="") {
+  content.innerHTML = `<section class="access"><p class="tag">Email verification</p>
+    <h1>Confirm your email</h1>
+    <p>Open the newest confirmation link in this browser, then sign in.</p>
+    <form id="resend"><label>Email<input type="email" autocomplete="email" name="email" required value="${esc(address)}"></label>
+    <button class="button primary">Resend verification email</button></form>
+    ${button("login","Back to sign in")}</section>`;
+}
 function access(create=false) {
   account.replaceChildren();
   content.innerHTML = `<section class="access"><p class="tag">Event submissions</p>
@@ -20,6 +28,7 @@ function access(create=false) {
     <label>Password<input type="password" name="password" autocomplete="${create?"new":"current"}-password" minlength="8" required placeholder="At least 8 characters"></label>
     <button class="button primary">${create?"Create account":"Sign in"}</button></form>
     ${button(create?"login":"register",create?"Back to sign in":"Create an account")}
+    ${button("verify","Missing your verification email?","text-link")}
     </section>`;
 }
 function memberRow(m) {
@@ -41,11 +50,21 @@ function eventRow(row) {
     <p>${esc(d.summary)}</p><p>Contact: ${esc(row.contact)}</p>
     <a href="${esc(d.url)}" target="_blank" rel="noreferrer">Registration link</a></div></div>
     ${row.note?`<p class="note">Review note: ${esc(row.note)}</p>`:""}
-    ${review?`<label>Note to organizer<textarea maxlength="1000" placeholder="Required for changes or declines"></textarea></label>
+    ${review?`<details><summary>${row.status==="pending"?"Review submission":"Manage publication"}</summary>
+    <label>Note to organizer<textarea maxlength="1000" placeholder="Required for changes or declines"></textarea></label>
     <div class="actions">${row.status==="pending"?button("published","Publish","button primary")+button("declined","Decline"):""}
-    ${button("changes",row.status==="published"?"Unpublish and request edits":"Request edits")}</div>`:""}
+    ${button("changes",row.status==="published"?"Unpublish and request edits":"Request edits")}</div></details>`:""}
     ${!admin && state.me.status==="approved" && ["pending","changes"].includes(row.status)?button("edit","Edit submission"):""}
     </article>`;
+}
+function filterRows() {
+  let count=0;
+  for (const item of content.querySelectorAll("article")) {
+    item.hidden = (statusFilter && !item.querySelector(".badge").classList.contains(statusFilter)) ||
+      !item.textContent.toLowerCase().includes(query.trim().toLowerCase());
+    if (!item.hidden) count++;
+  }
+  $("#no-results").hidden=count>0;
 }
 async function refresh() {
   email = await identity();
@@ -60,15 +79,30 @@ async function refresh() {
     return;
   }
   const pending = rows => rows.filter(r=>r.status==="pending").length;
-  const events = [...state.events].sort((a,b)=>Number(b.status==="pending")-Number(a.status==="pending"));
-  content.innerHTML = `<div class="line"><h1>${me.admin?"Review dashboard":"My submissions"}</h1>
+  const accounts=me.admin && tab==="members";
+  const priority=me.admin?"pending":"changes";
+  const rows=[...(accounts?state.members:state.events)].sort((a,b)=>Number(b.status===priority)-Number(a.status===priority));
+  const options=accounts?["pending","approved","declined"]:["pending","changes","published","declined"];
+  content.innerHTML = `<p class="tag">${me.admin?"ToC administration":"Organizer dashboard"}</p>
+    <div class="line"><h1>${me.admin?"Review dashboard":"My submissions"}</h1>
     ${me.admin?"":me.status==="approved"?button("new","Submit an event","button primary"):badge(me.status)}</div>
-    ${me.admin?`<nav class="actions">${button("events","Events ("+pending(events)+" pending)")}
+    ${me.admin?`<nav class="actions">${button("events","Events ("+pending(state.events)+" pending)")}
       ${button("members","Accounts ("+pending(state.members)+" pending)")}</nav>`:""}
     ${me.status==="pending"?"<p>Your account is awaiting ToC approval. Check back here for updates.</p>":""}
     ${me.status==="declined"?"<p>Submission access declined. Contact info@techsofcolor.org for help.</p>":""}
-    ${me.admin && tab==="members"?state.members.map(memberRow).join("")||"No account requests.":
-      events.map(eventRow).join("")|| (me.status==="approved"?"No event submissions yet.":"")}`;
+    ${rows.length?`<div class="tools">
+      <label>Search ${accounts?"accounts":"events"}<input id="find" type="search" value="${esc(query)}" placeholder="${accounts?"Name or email":"Event, organizer or venue"}"></label>
+      <label>Status<select id="filter"><option value="">All statuses (${rows.length})</option>
+      ${options.map(key=>`<option value="${key}" ${key===statusFilter?"selected":""}>${label[key]} (${rows.filter(row=>row.status===key).length})</option>`).join("")}
+      </select></label></div>
+      <p id="no-results" hidden>No matches. ${button("clear","Clear filters")}</p>
+      ${rows.map(accounts?memberRow:eventRow).join("")}`:
+      accounts?"No account requests.":me.status==="approved"?"No event submissions yet.":""}`;
+  if (rows.length) {
+    $("#find").oninput=e=>{query=e.target.value;filterRows();};
+    $("#filter").onchange=e=>{statusFilter=e.target.value;filterRows();};
+    filterRows();
+  }
   if (me.admin) document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.action===tab));
 }
 function editor(row) {
@@ -117,11 +151,16 @@ async function flyer(file) {
 }
 async function submit(form) {
   const {contact,flyer:file,...data}=Object.fromEntries(new FormData(form));
+  if (form.id==="resend") {
+    await resendVerification(data.email.trim());
+    message.textContent="Check your inbox for a new verification link.";
+    return;
+  }
   if (form.id==="login" || form.id==="register") {
     message.textContent=form.id==="register"?"Creating your account...":"Signing in...";
     if (!await signIn(data.email.trim(),data.password,form.id==="register")) {
-      access();
-      message.textContent="Check your inbox. Open the newest verification link in this browser, then return here to sign in.";
+      verification(data.email);
+      message.textContent="";
       return;
     }
     message.textContent="";
@@ -135,6 +174,7 @@ async function submit(form) {
     data.image=await flyer(file);
     await call("submit",{id:current?.id,updated:current?.updated,data,contact});
     message.textContent="Submitted for review.";
+    query=statusFilter="";
   }
   await refresh();
 }
@@ -143,11 +183,18 @@ async function action(btn) {
   const article=btn.closest("article");
   const id=article?.dataset.id;
   const row=state?.events.find(e=>e.id===id);
+  if (op==="verify") return verification(content.querySelector("input[name=email]")?.value);
+  if (["members","events","logout","clear"].includes(op)) query=statusFilter="";
+  if (op==="clear") {
+    $("#find").value=$("#filter").value="";
+    return filterRows();
+  }
   if (op==="login" || op==="register") return access(op==="register");
   if (op==="new" || op==="edit") return editor(row);
   if (op==="logout") {await signOut();state=null;tab="events";}
   if (op==="events" || op==="members") tab=op;
   if (id) {
+    if (op==="declined" && !confirm(row?"Decline this event?":"Decline or revoke this organizer's submission access?")) return;
     await call(row?"review":"account",{id,decision:op,updated:row?.updated,note:article.querySelector("textarea")?.value||""});
     message.textContent="Decision saved.";
   }
@@ -157,13 +204,15 @@ let busy=false;
 async function run(task) {
   if (busy) return;
   busy=true;
+  document.querySelectorAll("main button").forEach(b=>b.disabled=true);
   message.textContent="";
   try {await task();} catch(error) {
-    message.textContent=/failed to fetch|networkerror|load failed/i.test(error.message)
+    message.textContent=error.code==="over_email_send_rate_limit" ? "Email limit reached. Please wait before requesting another link." :
+      /failed to fetch|networkerror|load failed/i.test(error.message)
       ? "Connection interrupted. Check your inbox for a confirmation before trying again. Reload the page if the problem continues."
       : error.message || "Please try again.";
   }
-  finally {busy=false;window.scrollTo(0,0);}
+  finally {busy=false;document.querySelectorAll("main button").forEach(b=>b.disabled=false);window.scrollTo(0,0);}
 }
 document.addEventListener("submit",event=>{event.preventDefault();run(()=>submit(event.target));});
 document.addEventListener("click",event=>{
