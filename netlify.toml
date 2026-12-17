@@ -1,0 +1,24 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  ignore = "test -n \"$CACHED_COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!events.json' ':!sanity-events.json' ':!README.md'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/feeds/events.json"
+  to = "https://jonexume.github.io/toc-prototype/events.json"
+  status = 200
+
+[[redirects]]
+  from = "/feeds/sanity-events.json"
+  to = "https://jonexume.github.io/toc-prototype/sanity-events.json"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node build.mjs",
     "test": "node --test portal.test.mjs",
     "build:portal": "esbuild node_modules/@supabase/supabase-js/dist/index.mjs --bundle --format=esm --minify --outfile=supabase-client.js",
     "sync": "node sync-events.mjs && node sync-sanity.mjs"

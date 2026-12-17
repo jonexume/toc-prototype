@@ -82,11 +82,23 @@ filterButtons.forEach((button) => {
 
 eventSearch.addEventListener("input", applyEventFilters);
 
-async function readEvents(path, source) {
-  const response = await fetch(path, {cache: "no-cache"});
+async function loadFeed(path, source) {
+  const response = await fetch(path, {cache: "no-cache", signal: AbortSignal.timeout(5000)});
   if (!response.ok) throw new Error("Events unavailable");
   const events = await response.json();
   return events.map(event => ({...event, source}));
+}
+
+async function readEvents(path, source) {
+  const prefix = document.querySelector('meta[name="event-feed"]')?.content;
+  if (prefix) {
+    try {
+      return await loadFeed(prefix + path, source);
+    } catch {
+      // Fall back to the last snapshot packaged with the site.
+    }
+  }
+  return loadFeed(path, source);
 }
 
 Promise.allSettled([readEvents("events.json", "luma"), readEvents("sanity-events.json", "sanity"), published()])
@@ -95,7 +107,7 @@ Promise.allSettled([readEvents("events.json", "luma"), readEvents("sanity-events
     if (!available.length) throw new Error("Both feeds unavailable");
     const unique = new Map();
     for (const event of available.flatMap(result => result.value)) {
-      if (location.hostname==="jonexume.github.io" && event.source==="portal" &&
+      if (location.hostname!=="localhost" && event.source==="portal" &&
           event.title==="Test Event" && Date.parse(event.start)===Date.parse("2026-12-31T20:40:00Z")) continue;
       const url = new URL(event.url);
       if (url.protocol !== "https:") continue;

@@ -27,11 +27,9 @@ jobs:
           ref: main
           persist-credentials: false
       - name: Package public files
-        run: |
-          mkdir public
-          cp -R assets index.html styles.css script.js events.json sanity-events.json portal.html portal.css portal.js portal-api.js portal-config.js supabase-client.js public/
+        run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: dist
       - id: publish
         uses: actions/deploy-pages@v4
