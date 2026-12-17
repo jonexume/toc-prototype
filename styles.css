@@ -89,6 +89,7 @@ textarea:focus-visible {
 
 .site-nav {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 18px;
   font-size: 0.94rem;
@@ -473,6 +474,63 @@ textarea {
   color: var(--muted);
 }
 
+.team-section {
+  color: white;
+  background: linear-gradient(#bf4d24, #903819);
+  padding-block: 64px;
+}
+
+.team-inner {
+  max-width: var(--section-max);
+  margin-inline: auto;
+}
+
+.team-inner h2 {
+  margin-bottom: 8px;
+}
+
+.team-subtitle {
+  margin-bottom: 36px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 20px;
+  text-align: center;
+}
+
+.team-grid img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 16px;
+  border: 4px solid white;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.team-grid h3 {
+  margin-bottom: 2px;
+}
+
+.team-grid a:focus-visible {
+  outline-color: white;
+}
+
+.team-grid a:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .videos-section {
   background: var(--ink);
   color: white;
@@ -714,7 +772,13 @@ textarea {
   filter: brightness(1.1);
 }
 
-@media (max-width: 980px) {
+@media (min-width: 1141px) and (max-width: 1280px) {
+  .brand small {
+    display: none;
+  }
+}
+
+@media (max-width: 1140px) {
   .nav-toggle {
     display: block;
   }
@@ -736,8 +800,12 @@ textarea {
 
   .site-nav.open {
     display: flex;
+    overflow-y: auto;
+    max-height: calc(100dvh - 90px);
   }
+}
 
+@media (max-width: 980px) {
   .hero,
   .section-grid,
   .split-section,
